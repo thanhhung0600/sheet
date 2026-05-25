@@ -23,14 +23,17 @@ export default function Home() {
   // Tính ra dòng mục tiêu: Dòng gốc + (Số ngày chênh lệch * 4 dòng/ngày)
   const targetRow = baseRow + (diffDays * rowsPerDay);
 
-  // 4. Cấu hình ID Bảng tính của bạn
-  // Hãy mở Google Sheet của bạn lên, copy đoạn mã ký tự nằm giữa /d/ và /edit trên thanh URL dán vào đây
-  const sheetId = '1_ah2gCRQd_m_cyR9kfcBJOKAFiTUD3EDjwijWYXgKCo';
-  const gid = '0'; // Nhìn đuôi URL chỗ gid=..., nếu là trang đầu tiên thường là 0
+  // 4. ID của Sheet và GID (Giữ nguyên của bạn)
+  const sheetId = '1_ah2gCRQd_m_cyR9kfcBJOKAFiTUD3EDjwijWYXgKCo'.trim();
+  const gid = '0'.trim(); 
 
-  // 5. Tạo link Google Sheets gốc tích hợp tham số tự động cuộn đến dòng hiện tại
-  const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/edit#gid=${gid}&range=A${targetRow}`;
+  // 5. Sử dụng cấu trúc đường dẫn mở APP trực tiếp trên iOS (googlesheets://)
+  // Thay vì dùng https://, ta dùng giao thức googlesheets:// để ép iPhone bật App
+  const appUrl = `googlesheets://docs.google.com/spreadsheets/d/${sheetId}/edit#gid=${gid}&range=A${targetRow}`;
   
-  // 6. Kích hoạt lệnh chuyển hướng ngay lập tức ở phía Server
-  redirect(sheetUrl);
+  // Mã hóa URL để đảm bảo không lỗi ký tự trống/lạ
+  const finalAppUrl = encodeURI(appUrl);
+  
+  // 6. Kích hoạt lệnh chuyển hướng
+  redirect(finalAppUrl);
 }
