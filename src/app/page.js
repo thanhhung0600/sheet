@@ -1,66 +1,36 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { redirect } from 'next/navigation';
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  // 1. Cấu hình mốc thời gian dựa trên bảng tính của bạn
+  // Ngày 25/05/2026 bắt đầu từ dòng 357
+  const baseDateStr = '2026-05-25';
+  const baseRow = 357;
+  const rowsPerDay = 4;
+
+  // 2. Lấy thời gian hiện tại theo múi giờ Việt Nam
+  const now = new Date();
+  const vnTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
+  
+  // Đưa cả 2 ngày về mốc 00:00:00 để thực hiện phép trừ số ngày chính xác nhất
+  vnTime.setHours(0, 0, 0, 0);
+  const baseDate = new Date(baseDateStr);
+  baseDate.setHours(0, 0, 0, 0);
+
+  // 3. Tính toán số ngày chênh lệch từ ngày mốc đến hôm nay
+  const diffTime = vnTime.getTime() - baseDate.getTime();
+  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)); 
+  
+  // Tính ra dòng mục tiêu: Dòng gốc + (Số ngày chênh lệch * 4 dòng/ngày)
+  const targetRow = baseRow + (diffDays * rowsPerDay);
+
+  // 4. Cấu hình ID Bảng tính của bạn
+  // Hãy mở Google Sheet của bạn lên, copy đoạn mã ký tự nằm giữa /d/ và /edit trên thanh URL dán vào đây
+  const sheetId = '1_ah2gCRQd_m_cyR9kfcBJOKAFiTUD3EDjwijWYXgKCo';
+  const gid = '0'; // Nhìn đuôi URL chỗ gid=..., nếu là trang đầu tiên thường là 0
+
+  // 5. Tạo link Google Sheets gốc tích hợp tham số tự động cuộn đến dòng hiện tại
+  const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/edit#gid=${gid}&range=A${targetRow}`;
+  
+  // 6. Kích hoạt lệnh chuyển hướng ngay lập tức ở phía Server
+  redirect(sheetUrl);
 }
