@@ -1,8 +1,5 @@
-import { redirect } from 'next/navigation';
-
 export default function Home() {
-  // 1. Cấu hình mốc thời gian dựa trên bảng tính của bạn
-  // Ngày 25/05/2026 bắt đầu từ dòng 357
+  // 1. Cấu hình mốc thời gian dựa trên bảng tính
   const baseDateStr = '2026-05-25';
   const baseRow = 357;
   const rowsPerDay = 4;
@@ -11,7 +8,6 @@ export default function Home() {
   const now = new Date();
   const vnTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
   
-  // Đưa cả 2 ngày về mốc 00:00:00 để thực hiện phép trừ số ngày chính xác nhất
   vnTime.setHours(0, 0, 0, 0);
   const baseDate = new Date(baseDateStr);
   baseDate.setHours(0, 0, 0, 0);
@@ -20,17 +16,36 @@ export default function Home() {
   const diffTime = vnTime.getTime() - baseDate.getTime();
   const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)); 
   
-  // Tính ra dòng mục tiêu: Dòng gốc + (Số ngày chênh lệch * 4 dòng/ngày)
   const targetRow = baseRow + (diffDays * rowsPerDay);
 
-  // 4. Cấu hình ID Bảng tính của bạn
-  // Hãy mở Google Sheet của bạn lên, copy đoạn mã ký tự nằm giữa /d/ và /edit trên thanh URL dán vào đây
-  const sheetId = '1_ah2gCRQd_m_cyR9kfcBJOKAFiTUD3EDjwijWYXgKCo';
-  const gid = '0'; // Nhìn đuôi URL chỗ gid=..., nếu là trang đầu tiên thường là 0
+  // 4. Cấu hình ID Bảng tính (Đã được làm sạch bằng .trim())
+  const sheetId = '1_ah2gCRQd_m_cyR9kfcBJOKAFiTUD3EDjwijWYXgKCo'.trim();
+  const gid = '0'.trim(); 
 
-  // 5. Tạo link Google Sheets gốc tích hợp tham số tự động cuộn đến dòng hiện tại
-  const sheetUrl = `googlesheets://docs.google.com/spreadsheets/d/${sheetId}/edit#gid=${gid}&range=A${targetRow}`;
-  
-  // 6. Kích hoạt lệnh chuyển hướng ngay lập tức ở phía Server
-  redirect(sheetUrl);
+  // 5. Tạo link app và link web dự phòng
+  const appUrl = encodeURI(`googlesheets://docs.google.com/spreadsheets/d/${sheetId}/edit#gid=${gid}&range=A${targetRow}`);
+  const webUrl = encodeURI(`https://docs.google.com/spreadsheets/d/${sheetId}/edit#gid=${gid}&range=A${targetRow}`);
+
+  return (
+    <html>
+      <head>
+        {/* Lệnh ép trình duyệt chuyển hướng ngay lập tức sang App sau 0 giây */}
+        <meta http-equiv="refresh" content={`0;url=${appUrl}`} />
+        
+        {/* Đoạn script dự phòng: Nếu iPhone chưa cài App Sheets, nó sẽ tự động mở bằng Safari Web sau 0.5 giây */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              setTimeout(function() {
+                window.location.href = "${webUrl}";
+              }, 500);
+            `,
+          }}
+        />
+      </head>
+      <body style={{ backgroundColor: '#f8fafc', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'sans-serif' }}>
+        <h3 style={{ color: '#3b82f6' }}>Đang mở ứng dụng Trang tính...</h3>
+      </body>
+    </html>
+  );
 }
